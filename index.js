@@ -3,7 +3,6 @@
 var chrome = require('chrome-cookies-secure'),
 	request = require('request'),
 	cheerio = require('cheerio'),
-	url = require('url'),
 	OAuth = require('oauth').OAuth,
 	inquirer = require("inquirer"),
 	spinner = require("char-spinner"),
@@ -161,9 +160,9 @@ function getAccessToken(app, jar, callback) {
 				}, function (err, response, body) {
 					
 					var location = response.headers.location;
-					var parsedUrl = url.parse(location, true);
+					var parsedUrl = new URL(location, 'https://www.flickr.com');
 
-					oa.getOAuthAccessToken(oauthToken, oauthTokenSecret, parsedUrl.query.oauth_verifier, function(error, oauth_access_token, oauth_access_token_secret, results) {
+					oa.getOAuthAccessToken(oauthToken, oauthTokenSecret, parsedUrl.searchParams.get('oauth_verifier'), function(error, oauth_access_token, oauth_access_token_secret, results) {
 
 						var config = {
 							api_key: app.key,
@@ -297,7 +296,7 @@ function testLogin(jar, callback) {
 			return callback(err);
 		}
 
-		var parsedUrl = url.parse(response.headers.location);
+		var parsedUrl = new URL(response.headers.location, 'https://www.flickr.com');
 
 		if (parsedUrl.pathname === '/signin/') {
 			return callback(null, (parsedUrl.pathname !== '/signin/'));
