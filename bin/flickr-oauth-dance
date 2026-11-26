@@ -5,9 +5,25 @@ var chrome = require('chrome-cookies-secure'),
 	path = require('path'),
 	fs = require('fs'),
 	mkdirp = require('mkdirp'),
-	chalk = require('chalk');
+	chalk = require('chalk'),
+	request = require('request');
 
-chrome.getCookies('https://www.flickr.com', 'jar', function (err, jar) {
+var FLICKR_URL = 'https://www.flickr.com';
+
+chrome.getCookies(FLICKR_URL, 'jar', function (err, chromeJar) {
+
+	if (err) {
+		console.log('Could not read cookies from Google Chrome: ' + err.message);
+		return;
+	}
+
+	// chrome-cookies-secure returns a bare tough-cookie jar, which `request`
+	// doesn't recognize (it silently falls back to its empty global jar), so
+	// copy the cookies into a real request jar.
+	var jar = request.jar();
+	chromeJar._jar.getCookiesSync(FLICKR_URL).forEach(function (cookie) {
+		jar.setCookie(cookie.toString(), FLICKR_URL);
+	});
 
 	dance.testLogin(jar, function(err, loggedIn, nsidOrPathAlias) {
 
